@@ -1,0 +1,38 @@
+"""Optional: create the portfolio card from actual result.json (requires Pillow)."""
+from PIL import Image, ImageDraw, ImageFont
+from pathlib import Path
+import json
+r=json.loads(Path("results.json").read_text())
+im=Image.new("RGB",(1440,1080),"#101925")
+d=ImageDraw.Draw(im)
+base=Path("/usr/share/fonts/truetype/artifacts/inter")
+def font(n,bold=False):
+    path=base/("Inter_700Bold.ttf" if bold else "Inter_400Regular.ttf")
+    if not path.exists(): path=Path("/usr/share/fonts/truetype/dejavu")/("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")
+    return ImageFont.truetype(str(path),n)
+def t(x,y,s,n=30,c="#F1F4F7",b=False): d.text((x,y),s,font=font(n,b),fill=c)
+def panel(x,y,w,h,color="#1D2B3B"):
+    d.rounded_rectangle((x,y,x+w,y+h),radius=26,fill=color)
+d.rectangle((0,0,1440,12),fill="#58D9B0")
+t(72,58,"DATA PERFORMANCE LAB",26,"#58D9B0",True)
+t(72,124,"From table scan",70,b=True)
+t(72,202,"to indexed search.",70,b=True)
+t(72,306,f'{r["rows"]:,} synthetic orders   /   SQLite {r["engine"].split()[-1]}',30,"#BACAD8")
+panel(72,394,630,326)
+panel(738,394,630,326,"#18433E")
+t(108,426,"BEFORE",26,"#FFB1AA",True)
+t(108,475,f'{r["baseline"]["median_ms"]:.2f} ms',78,b=True)
+t(108,580,"Full scan + sort",32,b=True)
+t(108,632,"No supporting index",27,"#BACAD8")
+t(774,426,"AFTER",26,"#78F4C8",True)
+t(774,475,f'{r["indexed"]["median_ms"]:.3f} ms',78,b=True)
+t(774,580,"Covering-index search",32,b=True)
+t(774,632,"Filter + ordering supported",27,"#A4DACE")
+panel(72,760,1296,128)
+d.ellipse((106,798,156,848),fill="#58D9B0")
+d.line([(119,823),(130,835),(144,810)],fill="#101925",width=6)
+t(185,787,f'{r["result_count"]} identical ordered rows',36,b=True)
+t(185,837,f'Median of {r["runs"]} warmed runs per phase',26,"#BACAD8")
+t(72,930,"AI-assisted demonstration • synthetic data",27,"#58D9B0",True)
+t(72,977,"Local in-memory SQLite test; not production or SQL Server timings.",25,"#BACAD8")
+im.save("portfolio.png")
